@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lando Norris - Official Website | Formula 1 Driver for McLaren Racing">
+    <title>Lando Norris | Official Website</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <span class="logo-number">4</span>
+                <span class="logo-name">LANDO NORRIS</span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span class="hamburger"></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="#home" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="#career" class="nav-link">Career</a></li>
+                <li class="nav-item"><a href="#gallery" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="#news" class="nav-link">News</a></li>
+                <li class="nav-item"><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-background">
+            <div class="hero-overlay"></div>
+            <div class="hero-particles" id="particles"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="hero-subtitle">McLaren F1 Driver</span>
+                <h1 class="hero-title">
+                    <span class="title-first">LANDO</span>
+                    <span class="title-last">NORRIS</span>
+                </h1>
+                <p class="hero-number">4</p>
+                <p class="hero-description">World Champion. Racing at the pinnacle of motorsport.</p>
+                <div class="hero-buttons">
+                    <a href="#about" class="btn btn-primary">Discover More</a>
+                    <a href="#career" class="btn btn-secondary">View Stats</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="driver-silhouette"></div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">About</span>
+                <h2 class="section-title">THE STORY</h2>
+            </div>
+            <div class="about-content">
+                <div class="about-image">
+                    <div class="image-frame">
+                        <div class="image-placeholder">
+                            <span class="placeholder-icon">🏆</span>
+                        </div>
+                    </div>
+                    <div class="about-stats-mini">
+                        <div class="stat-mini">
+                            <span class="stat-mini-value">25</span>
+                            <span class="stat-mini-label">Years Old</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-mini-value">UK</span>
+                            <span class="stat-mini-label">Nationality</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-text">
+                    <h3>From Karting Prodigy to F1 Champion</h3>
+                    <p>Born on November 13, 1999, in Bristol, England, Lando Norris has risen through the ranks of motorsport to become one of the most celebrated Formula 1 drivers of his generation.</p>
+                    <p>Starting his racing career in karting at just seven years old, Lando quickly demonstrated exceptional talent, winning multiple championships including the CIK-FIA World Karting Championship, MSA Formula Championship, and the Formula 3 European Championship.</p>
+                    <p>Joining McLaren's Formula 1 team in 2019, Lando has consistently proven himself as a formidable competitor, securing numerous podiums, pole positions, and race victories. His combination of raw speed, racecraft, and engaging personality has made him a fan favorite worldwide.</p>
+                    <div class="about-signature">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cpath d='M10 40 Q30 10 50 35 T90 30 T130 40 T170 25' stroke='%23FF8000' stroke-width='3' fill='none'/%3E%3C/svg%3E" alt="Signature" class="signature-img">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Career Stats Section -->
+    <section class="career" id="career">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Statistics</span>
+                <h2 class="section-title">CAREER STATS</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-value" data-target="1">0</div>
+                    <div class="stat-label">World Championship</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏁</div>
+                    <div class="stat-value" data-target="8">0</div>
+                    <div class="stat-label">Race Wins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🥇</div>
+                    <div class="stat-value" data-target="32">0</div>
+                    <div class="stat-label">Podiums</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value" data-target="10">0</div>
+                    <div class="stat-label">Pole Positions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-value" data-target="9">0</div>
+                    <div class="stat-label">Fastest Laps</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔢</div>
+                    <div class="stat-value" data-target="125">0</div>
+                    <div class="stat-label">Races Started</div>
+                </div>
+            </div>
+            <div class="career-timeline">
+                <h3 class="timeline-title">Racing Journey</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">2019</div>
+                        <div class="timeline-content">
+                            <h4>Formula 1 Debut</h4>
+                            <p>Joined McLaren F1 Team, becoming the youngest British F1 driver at the time</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2021</div>
+                        <div class="timeline-content">
+                            <h4>First Pole Position</h4>
+                            <p>Achieved first pole position at the Russian Grand Prix</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2024</div>
+                        <div class="timeline-content">
+                            <h4>First Race Win</h4>
+                            <p>Historic first Formula 1 victory at the Miami Grand Prix</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2025</div>
+                        <div class="timeline-content">
+                            <h4>World Champion</h4>
+                            <p>Claimed the Formula 1 World Championship title</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Gallery</span>
+                <h2 class="section-title">MOMENTS</h2>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item large">
+                    <div class="gallery-placeholder" style="background: linear-gradient(135deg, #FF8000 0%, #1E1E1E 100%);">
+                        <span class="gallery-icon">🏎️</span>
+                        <span class="gallery-caption">On Track</span>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder" style="background: linear-gradient(135deg, #47C7FC 0%, #1E1E1E 100%);">
+                        <span class="gallery-icon">🏆</span>
+                        <span class="gallery-caption">Victory</span>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder" style="background: linear-gradient(135deg, #FF8000 0%, #47C7FC 100%);">
+                        <span class="gallery-icon">🎮</span>
+                        <span class="gallery-caption">Gaming</span>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder" style="background: linear-gradient(135deg, #1E1E1E 0%, #FF8000 100%);">
+                        <span class="gallery-icon">👥</span>
+                        <span class="gallery-caption">Team</span>
+                    </div>
+                </div>
+                <div class="gallery-item wide">
+                    <div class="gallery-placeholder" style="background: linear-gradient(135deg, #47C7FC 0%, #FF8000 100%);">
+                        <span class="gallery-icon">🌍</span>
+                        <span class="gallery-caption">World Tour</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section class="news" id="news">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Latest</span>
+                <h2 class="section-title">NEWS & UPDATES</h2>
+            </div>
+            <div class="news-grid">
+                <article class="news-card featured">
+                    <div class="news-image">
+                        <div class="news-placeholder" style="background: linear-gradient(135deg, #FF8000, #FF6B00);">
+                            <span class="news-icon">🏆</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <span class="news-date">January 2026</span>
+                        <h3 class="news-title">Preparing for the 2026 Season</h3>
+                        <p class="news-excerpt">With the new regulations coming into effect, excitement builds as we prepare for what promises to be an incredible season ahead...</p>
+                        <a href="#" class="news-link">Read More →</a>
+                    </div>
+                </article>
+                <article class="news-card">
+                    <div class="news-image">
+                        <div class="news-placeholder" style="background: linear-gradient(135deg, #47C7FC, #00A8E8);">
+                            <span class="news-icon">🎮</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <span class="news-date">December 2025</span>
+                        <h3 class="news-title">Quadrant Gaming Updates</h3>
+                        <p class="news-excerpt">New merchandise drop and exciting gaming content coming to the Quadrant community...</p>
+                        <a href="#" class="news-link">Read More →</a>
+                    </div>
+                </article>
+                <article class="news-card">
+                    <div class="news-image">
+                        <div class="news-placeholder" style="background: linear-gradient(135deg, #333, #555);">
+                            <span class="news-icon">📺</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <span class="news-date">November 2025</span>
+                        <h3 class="news-title">Season Review Documentary</h3>
+                        <p class="news-excerpt">Behind the scenes look at the championship-winning season, featuring exclusive footage...</p>
+                        <a href="#" class="news-link">Read More →</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partners Section -->
+    <section class="partners">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Partners</span>
+                <h2 class="section-title">SPONSORS</h2>
+            </div>
+            <div class="partners-grid">
+                <div class="partner-item">
+                    <div class="partner-logo">McLaren</div>
+                </div>
+                <div class="partner-item">
+                    <div class="partner-logo">Bell Helmets</div>
+                </div>
+                <div class="partner-item">
+                    <div class="partner-logo">Quadrant</div>
+                </div>
+                <div class="partner-item">
+                    <div class="partner-logo">Wearisma</div>
+                </div>
+                <div class="partner-item">
+                    <div class="partner-logo">Mind</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Connect</span>
+                <h2 class="section-title">GET IN TOUCH</h2>
+            </div>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Let's Connect</h3>
+                    <p>Follow my journey across social media for the latest updates, behind-the-scenes content, and more.</p>
+                    <div class="social-links">
+                        <a href="https://instagram.com/landonorris" class="social-link" target="_blank" rel="noopener">
+                            <span class="social-icon">📷</span>
+                            <span class="social-name">Instagram</span>
+                            <span class="social-handle">@landonorris</span>
+                        </a>
+                        <a href="https://twitter.com/landonorris" class="social-link" target="_blank" rel="noopener">
+                            <span class="social-icon">🐦</span>
+                            <span class="social-name">Twitter / X</span>
+                            <span class="social-handle">@landonorris</span>
+                        </a>
+                        <a href="https://youtube.com/@landonorris" class="social-link" target="_blank" rel="noopener">
+                            <span class="social-icon">▶️</span>
+                            <span class="social-name">YouTube</span>
+                            <span class="social-handle">Lando Norris</span>
+                        </a>
+                        <a href="https://twitch.tv/landonorris" class="social-link" target="_blank" rel="noopener">
+                            <span class="social-icon">🎮</span>
+                            <span class="social-name">Twitch</span>
+                            <span class="social-handle">landonorris</span>
+                        </a>
+                        <a href="https://tiktok.com/@landonorris" class="social-link" target="_blank" rel="noopener">
+                            <span class="social-icon">🎵</span>
+                            <span class="social-name">TikTok</span>
+                            <span class="social-handle">@landonorris</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="contact-form-container">
+                    <form class="contact-form" id="contactForm">
+                        <h3>Business Inquiries</h3>
+                        <div class="form-group">
+                            <input type="text" id="name" name="name" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" name="email" placeholder="Your Email" required>
+                        </div>
+                        <div class="form-group">
+                            <select id="subject" name="subject" required>
+                                <option value="">Select Subject</option>
+                                <option value="media">Media Inquiry</option>
+                                <option value="sponsorship">Sponsorship</option>
+                                <option value="appearance">Appearance Request</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="message" name="message" placeholder="Your Message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <span class="logo-number">4</span>
+                        <span class="logo-name">LANDO NORRIS</span>
+                    </div>
+                    <p class="footer-tagline">Formula 1 World Champion</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Quick Links</h4>
+                        <ul>
+                            <li><a href="#home">Home</a></li>
+                            <li><a href="#about">About</a></li>
+                            <li><a href="#career">Career</a></li>
+                            <li><a href="#gallery">Gallery</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>More</h4>
+                        <ul>
+                            <li><a href="#news">News</a></li>
+                            <li><a href="#contact">Contact</a></li>
+                            <li><a href="#">Merchandise</a></li>
+                            <li><a href="#">Quadrant</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Legal</h4>
+                        <ul>
+                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="#">Terms of Use</a></li>
+                            <li><a href="#">Cookie Policy</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Lando Norris. All rights reserved.</p>
+                <p class="footer-disclaimer">This is a demo website recreation for educational purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
