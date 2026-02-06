@@ -88,7 +88,7 @@ function calculateLayout(
     text: string,
     maxWidth: number,
     fontSize: number = 12
-): { lines: string[]; maxLineWidth: number } { // Changed return type
+): { lines: string[]; maxLineWidth: number } {
     if (typeof document === 'undefined') return { lines: [text], maxLineWidth: 0 };
 
     const canvas = document.createElement("canvas");
@@ -99,7 +99,7 @@ function calculateLayout(
 
     const paragraphs = text.split('\n');
     const lines: string[] = [];
-    let maxLineWidth = 0; // Track the widest line
+    let maxLineWidth = 0;
 
     paragraphs.forEach(paragraph => {
         const words = paragraph.split(' ');
@@ -113,13 +113,13 @@ function calculateLayout(
             } else {
                 lines.push(currentLine);
                 const lw = ctx.measureText(currentLine).width;
-                if (lw > maxLineWidth) maxLineWidth = lw; // Check width
+                if (lw > maxLineWidth) maxLineWidth = lw;
                 currentLine = word;
             }
         }
         lines.push(currentLine);
         const lw = ctx.measureText(currentLine).width;
-        if (lw > maxLineWidth) maxLineWidth = lw; // Check width
+        if (lw > maxLineWidth) maxLineWidth = lw;
     });
 
     return { lines, maxLineWidth };
@@ -149,7 +149,6 @@ function getLayoutMetrics(
     let renderImgH = Math.max(lineHeight, textBlockHeight);
     let renderImgW = renderImgH * 0.9;
 
-    // Hard clamp width (same as before)
     const maxAllowedW = w * 0.3;
     if (renderImgW > maxAllowedW) {
         renderImgW = maxAllowedW;
@@ -163,7 +162,7 @@ function getLayoutMetrics(
         minHeight,
         renderImgH,
         renderImgW,
-        maxLineWidth // Return this too, though mostly needed for PDF logic
+        maxLineWidth
     };
 }
 
@@ -188,7 +187,6 @@ export function PdfPreview(
     onPageChange?: (info: { page: number; total: number }) => void;
     readonly?: boolean;
 }) {
-    // interactive only when NOT readonly AND a handler exists
     const interactive = !readonly && typeof onPlaceChange === "function";
 
     const { t } = useTranslation();
@@ -222,11 +220,9 @@ export function PdfPreview(
 
     const pageSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
 
-    // Text content
     const signer = sessionStorage.getItem("selectedCertSubject") ?? t("Nume Prenume");
     const previewTextColor = textColor === "white" ? "#FFFFFF" : "#111111";
 
-    // State to store the full layout metrics (lines + image size)
     const [layoutMetrics, setLayoutMetrics] = useState<{
         lines: string[];
         minHeight: number;
@@ -234,16 +230,13 @@ export function PdfPreview(
         renderImgW: number;
     } | null>(null);
 
-    // NEW STATE: Tracks the width at which text no longer wraps
     const [maxWidthLimit, setMaxWidthLimit] = useState(2000);
 
-    // Construct full text with DD/MM/YYYY format
     const fullText = t("SignerBlock", {
         name: signer,
         date: new Date().toLocaleString('en-GB')
     });
 
-    // Window resize / PDF loading effects
     useEffect(() =>
     {
         const onResize = () => setZoom(pickZoom());
@@ -256,7 +249,6 @@ export function PdfPreview(
         };
     }, []);
 
-    // Load PDF
     useEffect(() =>
     {
         let cancelled = false;
@@ -276,7 +268,6 @@ export function PdfPreview(
         return () => { cancelled = true; };
     }, [file]);
 
-    // Render current page
     useEffect(() =>
     {
         if (!pdf || !canvasRef.current) return;
@@ -304,28 +295,15 @@ export function PdfPreview(
         })();
     }, [pdf, pageNum, zoom]);
 
-    // --- UPDATED LAYOUT EFFECT ---
     useEffect(() => {
-        // 1. Calculate rendering metrics for current size
         const metrics = getLayoutMetrics(sig.w, sig.h, fullText, true);
         setLayoutMetrics(metrics);
 
-        // 2. Calculate "Natural" Limit (Max useful width)
-        // Simulate infinite space (width=10000) to find the text width on a single line
         const naturalMetrics = getLayoutMetrics(10000, 10000, fullText, true);
-
-        // Max Width = Padding + Text + Gap + Image + Padding + Buffer
         const naturalTextW = naturalMetrics.maxLineWidth;
         const naturalImgW = naturalMetrics.renderImgW;
-
-        // FIX: Use a larger buffer for the image (40px) in the limit calculation.
-        // During resizing, the layout logic assumes a minimum box height (approx 50px),
-        // which reserves ~40px for the logo. If we strictly use 'naturalImgW' (~25px),
-        // the limit stops too early, preventing the text from having enough room to unwrap.
         const resizeReservationW = Math.max(naturalImgW, 40);
-
         const maxW = 8 + naturalTextW + 16 + resizeReservationW + 8 + 4;
-
         setMaxWidthLimit(maxW);
 
     }, [sig.w, sig.h, fullText]);
@@ -363,7 +341,6 @@ export function PdfPreview(
         }
     };
 
-    // --- RESIZE LOGIC WITH CONSTRAINTS ---
     const onMouseMove = (e: React.MouseEvent) =>
     {
         if (!interactive) return;
@@ -384,18 +361,11 @@ export function PdfPreview(
         }
         else
         {
-            // 1. Calculate Raw Width
             let rawW = mx + dx - sig.x;
-
-            // 2. Clamp Width
-            // Min: 140px, Max: Page Width OR maxWidthLimit
             let nw = Math.max(140, Math.min(pw - sig.x, rawW));
 
-            // STOP RESIZING IF CONTENT FITS PERFECTLY (No empty space)
             if (nw > maxWidthLimit) nw = maxWidthLimit;
 
-            // 3. Force Height to match content (Ignore mouse vertical pos)
-            // We pass a dummy '50' as height because getLayoutMetrics calculates the required minHeight anyway
             const { minHeight: requiredH } = getLayoutMetrics(nw, 50, fullText, true);
 
             setSig((s) => ({ ...s, w: nw, h: requiredH }));
@@ -414,16 +384,12 @@ export function PdfPreview(
         const wPdf = sig.w / zoom;
         const hPdf = sig.h / zoom;
 
-        // FIX: Don't pass precalcLines — let the PDF's own font metrics handle wrapping.
-        // The preview uses Helvetica (browser canvas) but the PDF uses a custom embedded font,
-        // so pre-calculated lines from the preview would have wrong metrics for the PDF.
         onPlaceChange?.({
             page: pageNum,
             rectPdf: { x: xPdf, y: yPdf, w: wPdf, h: hPdf },
         });
     };
 
-    // Helper for touch (simplified for brevity, logic mirrors mouse)
     const getLocalXY = (el: HTMLElement, clientX: number, clientY: number) =>
     {
         const r = el.getBoundingClientRect();
@@ -479,7 +445,6 @@ export function PdfPreview(
         }
         else
         {
-            // Touch Resize Logic - Mirrors Mouse
             let rawW = mx + dx - sig.x;
             let nw = Math.max(140, Math.min(pw - sig.x, rawW));
 
@@ -556,17 +521,16 @@ export function PdfPreview(
                                 ))}
                             </div>
 
-                            {/* Image Block - Height matches text block, visibility toggles */}
+                            {/* Image Block */}
                             {layoutMetrics && (
                                 <img
-                                    src={SIG_IMAGE_DATA_URL} // Ensure global constant exists
+                                    src={SIG_IMAGE_DATA_URL}
                                     alt="signature-mark"
                                     className="block object-contain shrink-0"
                                     style={{
                                         height: layoutMetrics.renderImgH,
                                         width: layoutMetrics.renderImgW,
                                         objectFit: "contain",
-                                        // Hide but keep layout space
                                         visibility: includeImage ? "visible" : "hidden",
                                     }}
                                 />
@@ -633,8 +597,6 @@ export function FileUpload()
     const [enablePinReset, setEnablePinReset] = useState(false);
     const [resetPinOpen, setResetPinOpen] = useState(false);
 
-    // signaturePlacement — no extra.precalcLines needed since we let the PDF font
-    // handle its own text wrapping (avoids Helvetica vs Roboto metric mismatch)
     const [signaturePlacement, setSignaturePlacement] = useState<{
         page: number;
         rectPdf: { x: number; y: number; w: number; h: number };
@@ -706,21 +668,9 @@ export function FileUpload()
 
     function escapePdfString(s: string): string
     {
-        // Escape \ and parentheses for PDF string literals
         return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
     }
 
-    // =========================================================================
-    // FIX: attachSignatureAppearance — removed customLines parameter.
-    //
-    // The preview component uses browser canvas Helvetica metrics to calculate
-    // text line breaks. But the PDF now uses a custom embedded font (Roboto)
-    // whose metrics differ from Helvetica. Using preview-calculated lines in
-    // the PDF would cause text overflow or misalignment.
-    //
-    // Instead, we ALWAYS use wrapText() with the actual PDF font, ensuring
-    // the appearance stream text wrapping matches the embedded font metrics.
-    // =========================================================================
     function attachSignatureAppearance(
         pdfDoc: PDFDocument,
         widgetDict: PDFDict,
@@ -750,7 +700,6 @@ export function FileUpload()
         const maxTextW = Math.max(10, w - padding - reservedRight - padding);
 
         // --- 2. Determine Text Lines & Width ---
-        // FIX: Always use wrapText with the actual PDF font metrics (no customLines)
         const fullText = `${line1}\n${line2}`;
         const allLines = wrapText(font, fullText, textSize, maxTextW);
         let actualMaxLineWidth = 0;
@@ -774,24 +723,18 @@ export function FileUpload()
         }
 
         // --- 4. Positioning (CENTERED LOGIC) ---
-
-        // Calculate total width of the content group
         const groupWidth = actualMaxLineWidth + gap + actualImgW;
-
-        // Calculate starting X to center the group horizontally
         const startX = Math.max(padding, (w - groupWidth) / 2);
 
         const textLeft = startX;
         const imgX = startX + actualMaxLineWidth + gap;
 
-        // Vertical Centering
         const imgY = (h - actualImgH) / 2;
         const textTopY = (h / 2) + (textBlockHeight / 2) - (lineHeight * 0.2);
 
         // --- 5. Draw ---
         const lines: string[] = [];
 
-        // Text
         lines.push("q");
         lines.push(textColor === "white" ? "1 1 1 rg" : "0 0 0 rg");
         lines.push("BT");
@@ -807,7 +750,6 @@ export function FileUpload()
         lines.push("ET");
         lines.push("Q");
 
-        // Image
         if (img && shouldDrawImage)
         {
             lines.push("q");
@@ -818,7 +760,6 @@ export function FileUpload()
             lines.push("Q");
         }
 
-        // ... registration unchanged ...
         const appearanceContent = lines.join("\n");
         const contentBytes = new TextEncoder().encode(appearanceContent);
         const resourcesEntries: any = { Font: pdfDoc.context.obj({ F1: (font as any).ref }) };
@@ -838,7 +779,6 @@ export function FileUpload()
     }
 
     function wrapText(font: PDFFont, text: string, fontSize: number, maxWidth: number) {
-        // Handle explicit newlines first
         const paragraphs = text.split('\n');
         const finalLines: string[] = [];
 
@@ -855,7 +795,6 @@ export function FileUpload()
                     current = cand;
                 } else {
                     if (current) finalLines.push(current);
-                    // Handle single super-long word
                     if (font.widthOfTextAtSize(word, fontSize) > maxWidth) {
                         finalLines.push(word);
                         current = "";
@@ -867,6 +806,62 @@ export function FileUpload()
             if (current) finalLines.push(current);
         }
         return finalLines;
+    }
+
+    // =========================================================================
+    // INCREMENTAL SIGNING FIX — Helper: enumerate existing signature fields
+    // WITHOUT calling pdfDoc.getForm() which can have side effects that
+    // contaminate the incremental save (normalizing fields, creating DR, etc.)
+    // =========================================================================
+    function enumerateSignatureFields(pdfDoc: PDFDocument): string[]
+    {
+        const names: string[] = [];
+        const acroFormRaw = pdfDoc.catalog.get(PDFName.of("AcroForm"));
+        if (!acroFormRaw) return names;
+
+        let acroFormDict: PDFDict;
+        try {
+            acroFormDict = pdfDoc.context.lookup(acroFormRaw, PDFDict);
+        } catch {
+            return names;
+        }
+
+        const fieldsRaw = acroFormDict.get(PDFName.of("Fields"));
+        if (!fieldsRaw) return names;
+
+        let fieldsArr: PDFArray;
+        try {
+            fieldsArr = fieldsRaw instanceof PDFArray
+                ? fieldsRaw
+                : pdfDoc.context.lookup(fieldsRaw, PDFArray);
+        } catch {
+            return names;
+        }
+
+        for (let i = 0; i < fieldsArr.size(); i++)
+        {
+            const ref = fieldsArr.get(i);
+            if (!ref) continue;
+            let dict: PDFDict;
+            try {
+                dict = ref instanceof PDFDict
+                    ? ref
+                    : pdfDoc.context.lookup(ref, PDFDict);
+            } catch {
+                continue;
+            }
+
+            const ft = dict.get(PDFName.of("FT"));
+            if (!ft || String(ft) !== "/Sig") continue;
+
+            const tVal = dict.get(PDFName.of("T"));
+            if (tVal instanceof PDFString) {
+                names.push(tVal.decodeText());
+            } else if (tVal instanceof PDFHexString) {
+                names.push(tVal.decodeText());
+            }
+        }
+        return names;
     }
 
     async function preparePdf(
@@ -889,32 +884,41 @@ export function FileUpload()
             updateMetadata: false,
         });
 
-        // --- PAGE & FORM
+        // --- PAGE ---
         const pageIndex = Math.max(0, (placement?.page ?? 1) - 1);
         const page = pdfDoc.getPage(pageIndex);
         const pageRef = page.ref;
-        const form = pdfDoc.getForm();
 
-        // --- Check existing signature fields
-        const existingSignatureFieldNames: string[] = [];
-        for (const f of form.getFields())
-        {
-            const ft = (f as any).acroField.dict.get(PDFName.of("FT"));
-            if (String(ft) === "/Sig") existingSignatureFieldNames.push(f.getName());
-        }
+        // =====================================================================
+        // FIX 1: Check for existing signatures WITHOUT getForm()/getFields().
+        //
+        // pdfDoc.getForm() can have side effects: it may normalize fields,
+        // create default appearance (DA) strings, add default resources (DR)
+        // to the AcroForm, etc. These modifications happen AFTER
+        // PDFDocument.load() but BEFORE takeSnapshot(). The incremental save
+        // mechanism may detect these in-memory changes as differences from the
+        // original bytes and include them in the incremental update. PAdES
+        // validators then flag these as "unauthorized modifications" and
+        // invalidate the first signature.
+        //
+        // By manually traversing the AcroForm dictionary, we avoid ALL
+        // form-machinery side effects. This keeps the document pristine
+        // before the snapshot.
+        // =====================================================================
+        const existingSignatureFieldNames = enumerateSignatureFields(pdfDoc);
         const hasExistingSignatures = existingSignatureFieldNames.length > 0;
 
-        // Snapshot doar dacă avem deja semnături (pt incremental save)
+        // Snapshot only if we already have signatures (for incremental save)
         const snapshot = hasExistingSignatures ? pdfDoc.takeSnapshot() : null;
 
         // --- Next signature field name
-        const nextSignatureNameString = nextSignatureName(existingSignatureFieldNames,);
+        const nextSignatureNameString = nextSignatureName(existingSignatureFieldNames);
 
         // --- Placement box
         const r = placement?.rectPdf ?? { x: 50, y: 50, w: 200, h: 80 };
         const { x, y, w, h } = r;
 
-        // --- Signature dictionary (placeholder ByteRange & Contents DOAR pentru semnătura curentă)
+        // --- Signature dictionary (placeholder ByteRange & Contents)
         const brArray = constructByteRangeOfZero(pdfDoc);
         const date = new Date();
 
@@ -929,36 +933,19 @@ export function FileUpload()
         });
         const sigValueRef = pdfDoc.context.register(sigValueDict);
 
-        // --- Layout parameters
-        const textColorOpt = opts?.textColor ?? "black";
-
-        // =====================================================================
-        // FIX: Use a CUSTOM embedded font instead of StandardFonts.Helvetica.
-        //
-        // When embedFont(StandardFonts.Helvetica) is called on a PDF that was
-        // already signed (and already contains Helvetica from the first
-        // signature's appearance), pdf-lib may reuse or modify the existing
-        // Helvetica font object rather than creating a brand-new one. This
-        // causes the incremental save to include unauthorized modifications to
-        // existing objects, which PAdES validators detect and flag as breaking
-        // the first signature ("modified after signing").
-        //
-        // With a custom font (e.g., Roboto TTF), pdf-lib ALWAYS creates
-        // entirely new, self-contained font objects (Type0/CID font with
-        // embedded program, descriptors, ToUnicode CMap, width arrays, etc.)
-        // that never interact with existing document structures. This
-        // guarantees clean incremental saves where each signature's font
-        // objects are independent.
-        // =====================================================================
-        const fontBytes = await fetch("/fonts/Roboto-Regular.ttf").then(r => r.arrayBuffer());
-        const font = await pdfDoc.embedFont(fontBytes);
+        // --- Font ---
+        // Use StandardFonts.Helvetica:
+        //   - No fontkit registration needed
+        //   - Type1 font with WinAnsiEncoding — compatible with (text) Tj
+        //   - No tofu boxes
+        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
         const signerName =
             sessionStorage.getItem("selectedCertSubject") ?? t("Semnatar necunoscut");
         const line1 = t("SignerLine", { name: signerName });
         const line2 = t("SigningDateLine", { date: date.toLocaleString('en-GB') });
 
-        // --- Optional image (we embed it but DON'T draw on page; it will be used in /AP)
+        // --- Optional image
         let img: PDFImage | undefined;
         if (opts?.includeImage)
         {
@@ -992,61 +979,111 @@ export function FileUpload()
             V: sigValueRef,
         });
 
-        // NEW: appearance stream with text + optional image, attached to widget
         attachSignatureAppearance(pdfDoc, widgetDict, {
             width: w,
             height: h,
             line1,
             line2,
             font,
-            textColor: textColorOpt,
+            textColor: opts?.textColor ?? "black",
             img,
             shouldDrawImage: !!opts?.includeImage
         });
 
         const widgetRef = pdfDoc.context.register(widgetDict);
 
-        const annots =
-            page.node.lookupMaybe(PDFName.of("Annots"), PDFArray) ??
-            pdfDoc.context.obj([]);
-        annots.push(widgetRef);
-        page.node.set(PDFName.of("Annots"), annots);
+        // =====================================================================
+        // FIX 2: Annots handling — preserve indirect references.
+        //
+        // The old code did:
+        //   const annots = page.node.lookupMaybe("Annots", PDFArray) ?? new [];
+        //   annots.push(widgetRef);
+        //   page.node.set("Annots", annots);
+        //
+        // lookupMaybe() resolves indirect refs (e.g., /Annots 20 0 R → [15 0 R]).
+        // Then set() replaces the page's Annots entry with the RESOLVED array,
+        // converting it from an indirect reference to an inline array:
+        //   Before: /Annots 20 0 R
+        //   After:  /Annots [ 15 0 R  25 0 R ]
+        //
+        // This structural change (indirect → direct) is flagged by PAdES
+        // validators as an unauthorized modification to the page object.
+        //
+        // Fix: check the raw Annots value. If it's an indirect ref, modify
+        // the array in place and mark the ARRAY's ref for save — without
+        // touching the page dict at all. If it's direct or missing, handle
+        // accordingly.
+        // =====================================================================
+        let needToMarkPage = false;
+        const rawAnnots = page.node.get(PDFName.of("Annots"));
 
-        // =========================================================================
-        // FIX CRITIC: ACROFORM & FIELDS (Robustness Upgrade)
-        // =========================================================================
+        if (rawAnnots instanceof PDFRef)
+        {
+            // Annots is an indirect reference — modify array in place, keep ref
+            const annotsArr = pdfDoc.context.lookup(rawAnnots, PDFArray);
+            annotsArr.push(widgetRef);
+            // Mark the ARRAY object for save (not the page — page dict unchanged)
+            if (snapshot) snapshot.markRefForSave(rawAnnots);
+            // Don't mark page — /Annots still points to same ref
+        }
+        else if (rawAnnots instanceof PDFArray)
+        {
+            // Annots is a direct (inline) array — modify in place
+            rawAnnots.push(widgetRef);
+            needToMarkPage = true; // page dict changed (inline array modified)
+        }
+        else
+        {
+            // No Annots — create new direct array
+            page.node.set(PDFName.of("Annots"), pdfDoc.context.obj([widgetRef]));
+            needToMarkPage = true; // page dict changed (Annots added)
+        }
+
+        // =====================================================================
+        // ACROFORM & FIELDS — same careful indirect-ref-preserving approach
+        // =====================================================================
         const acroKey = PDFName.of("AcroForm");
-        // 'acroFormRef' poate fi PDFRef (Indirect) SAU PDFDict (Direct/Inline)
         let acroFormRef = pdfDoc.catalog.get(acroKey);
         let acroFormDict: PDFDict | undefined;
+        let needToMarkAcroForm = false;
 
         if (acroFormRef)
         {
-            // Rezolvăm AcroForm la un Dicționar (indiferent dacă e Ref sau Direct)
             acroFormDict = pdfDoc.context.lookup(acroFormRef, PDFDict);
 
-            // Setăm SigFlags
+            // Set SigFlags if missing
             if (!acroFormDict.has(PDFName.of("SigFlags")))
             {
                 acroFormDict.set(PDFName.of("SigFlags"), PDFNumber.of(3));
+                needToMarkAcroForm = true;
             }
 
-            // Gestionăm Array-ul Fields
-            let fieldsArr = acroFormDict.lookup(PDFName.of("Fields"), PDFArray);
+            // Handle Fields array — preserve indirect ref if present
+            const rawFields = acroFormDict.get(PDFName.of("Fields"));
 
-            if (!fieldsArr)
+            if (rawFields instanceof PDFRef)
             {
-                fieldsArr = pdfDoc.context.obj([widgetRef]);
-                acroFormDict.set(PDFName.of("Fields"), fieldsArr);
+                // Fields is indirect — modify in place, mark separately
+                const fieldsArr = pdfDoc.context.lookup(rawFields, PDFArray);
+                fieldsArr.push(widgetRef);
+                if (snapshot) snapshot.markRefForSave(rawFields);
+            }
+            else if (rawFields instanceof PDFArray)
+            {
+                // Fields is direct — modify in place
+                rawFields.push(widgetRef);
+                needToMarkAcroForm = true;
             }
             else
             {
-                fieldsArr.push(widgetRef);
+                // No Fields — create new direct array
+                acroFormDict.set(PDFName.of("Fields"), pdfDoc.context.obj([widgetRef]));
+                needToMarkAcroForm = true;
             }
         }
         else
         {
-            // Nu există AcroForm -> Creăm unul nou
+            // No AcroForm — create a new one
             acroFormDict = pdfDoc.context.obj({
                 Fields: pdfDoc.context.obj([widgetRef]),
                 SigFlags: PDFNumber.of(3),
@@ -1054,51 +1091,36 @@ export function FileUpload()
             const newAcroFormRef = pdfDoc.context.register(acroFormDict);
             pdfDoc.catalog.set(acroKey, newAcroFormRef);
             acroFormRef = newAcroFormRef;
+            // New AcroForm is a new object — will be included automatically
         }
 
         // --- MARKING FOR INCREMENTAL SAVE ---
         if (snapshot)
         {
-            // 1. Marcăm Pagina (obligatoriu, am modificat Annots)
-            snapshot.markRefForSave(pageRef);
-
-            // 2. Marcăm AcroForm SAU Catalogul
-            if (acroFormRef instanceof PDFRef)
+            // Mark page only if its dict actually changed
+            if (needToMarkPage)
             {
-                // Scenariul Standard: AcroForm este un obiect indirect (ex: 10 0 R)
-                snapshot.markRefForSave(acroFormRef);
+                snapshot.markRefForSave(pageRef);
             }
-            else
+
+            // Mark AcroForm only if its dict actually changed
+            if (needToMarkAcroForm)
             {
-                // Scenariul "Screenshot-ul Tău": AcroForm este Inline (Direct)
-                // Dacă AcroForm e direct în Catalog, trebuie să salvăm Catalogul
-                // pentru a persista modificările din AcroForm.
-                const root = pdfDoc.context.trailerInfo.Root;
-                if (root instanceof PDFRef)
+                if (acroFormRef instanceof PDFRef)
                 {
-                    snapshot.markRefForSave(root);
+                    snapshot.markRefForSave(acroFormRef);
                 }
                 else
                 {
-                    //console.warn("PDF trailer Root is missing or not a PDFRef:", root);
-                }
-            }
-
-            // 3. Marcăm Array-ul Fields (dacă este indirect)
-            // Acesta este un caz "corner case" unde Fields este un obiect separat (ex: 8 0 R -> [...])
-            if (acroFormDict)
-            {
-                const rawFields = acroFormDict.get(PDFName.of("Fields"));
-                if (rawFields instanceof PDFRef)
-                {
-                    snapshot.markRefForSave(rawFields);
+                    // AcroForm is inline in Catalog — must save Catalog
+                    const root = pdfDoc.context.trailerInfo.Root;
+                    if (root instanceof PDFRef)
+                    {
+                        snapshot.markRefForSave(root);
+                    }
                 }
             }
         }
-        // =========================================================================
-        // END FIX
-        // =========================================================================
-
 
         // --- Serialize PDF
         let pdfBytes: Uint8Array;
@@ -1113,7 +1135,7 @@ export function FileUpload()
         }
 
         // ============================================================
-        // START FIX: FORCE TRAILING NEWLINE
+        // FORCE TRAILING NEWLINE
         // ============================================================
         if (pdfBytes.length > 0)
         {
@@ -1122,18 +1144,15 @@ export function FileUpload()
             {
                 const newBytes = new Uint8Array(pdfBytes.length + 1);
                 newBytes.set(pdfBytes);
-                newBytes[pdfBytes.length] = 10; // 0x0A is \n
+                newBytes[pdfBytes.length] = 10;
                 pdfBytes = newBytes;
             }
         }
-        // ============================================================
-        // END FIX
-        // ============================================================
 
         // --- Prepare for signing
-        const spans = locateByteRangeSpans(pdfBytes); // last /ByteRange
+        const spans = locateByteRangeSpans(pdfBytes);
         const brValues: [number, number, number, number] =
-            calculateByteRange(pdfBytes); // last /Contents
+            calculateByteRange(pdfBytes);
 
         const pdfPreparedForSigning = replaceByteRangeInPlace(
             pdfBytes,
@@ -1154,7 +1173,7 @@ export function FileUpload()
         }
         const cms = await createCMSSigned(digestBytes, certificate);
 
-        const info = locateContentsPlaceholder(pdfPreparedForSigning); // last /Contents
+        const info = locateContentsPlaceholder(pdfPreparedForSigning);
 
         const finalPdf = replaceContentsHexInPlace(pdfPreparedForSigning, cms, {
             startBracket: info.startBracket,
@@ -1225,14 +1244,12 @@ export function FileUpload()
     {
         const raw = pemToArrayBuffer(pem);
 
-        // Decode ASN.1
         const asn1 = asn1js.fromBER(raw);
         if (asn1.offset === -1)
         {
             throw new Error("Failed to parse ASN.1 structure");
         }
 
-        // Build Certificate object
         return new pkijs.Certificate({schema: asn1.result});
     }
 
@@ -1240,12 +1257,11 @@ export function FileUpload()
     {
         const hash = await crypto.subtle.digest("SHA-256", signatureBytes);
 
-        // Create Timestamp Request using pkijs
         const tsReq = new pkijs.TimeStampReq({
             version: 1,
             messageImprint: new pkijs.MessageImprint({
                 hashAlgorithm: new pkijs.AlgorithmIdentifier({
-                    algorithmId: "2.16.840.1.101.3.4.2.1" // SHA-256
+                    algorithmId: "2.16.840.1.101.3.4.2.1"
                 }),
                 hashedMessage: new asn1js.OctetString({ valueHex: hash })
             }),
@@ -1271,16 +1287,14 @@ export function FileUpload()
             throw new Error("TSA Server returned error status: " + tsRes.status.status);
         }
 
-        return tsRes.timeStampToken; // This is the ContentInfo containing the timestamp
+        return tsRes.timeStampToken;
     }
 
     async function createCMSSigned(digest: Uint8Array, cert: pkijs.Certificate)
     {
-        // Assume cert is pkijs.Certificate
         const certRaw = cert.toSchema().toBER(false);
         const certHash = await crypto.subtle.digest("SHA-256", certRaw);
 
-        // Find CertificatePolicies extension in cert
         const certPoliciesExt = cert.extensions?.find(
             ext => ext.extnID === "2.5.29.32"
         );
@@ -1296,7 +1310,7 @@ export function FileUpload()
             }
         }
         const issuerGeneralName = new asn1js.Constructed({
-            idBlock: {tagClass: 3, tagNumber: 4}, // [3] directoryName
+            idBlock: {tagClass: 3, tagNumber: 4},
             value: [cert.issuer.toSchema()]
         });
 
@@ -1304,47 +1318,39 @@ export function FileUpload()
             value: [issuerGeneralName]
         });
         const signingCertificateV2 = new pkijs.Attribute({
-            type: "1.2.840.113549.1.9.16.2.47", // signingCertificateV2
+            type: "1.2.840.113549.1.9.16.2.47",
             values: [
                 new asn1js.Sequence({
                     value: [
-                        // certs (SEQUENCE OF ESSCertIDv2)
                         new asn1js.Sequence({
                             value: [
-                                // ESSCertIDv2
                                 new asn1js.Sequence({
                                     value: [
-                                        // certHash
                                         new asn1js.OctetString({valueHex: certHash}),
-
-                                        // issuerSerial (optional, include for strong binding)
                                         new asn1js.Sequence({
                                             value: [
                                                 generalNames,
-                                                cert.serialNumber         // INTEGER
+                                                cert.serialNumber
                                             ]
                                         })
                                     ]
                                 })
-
                             ]
                         }),
-                        // policies (optional, copy from cert if available)
                         ...(policiesSequence ? [policiesSequence] : [])
                     ]
                 })
             ]
         });
 
-
         const signedAttrs = new pkijs.SignedAndUnsignedAttributes({
-            type: 0, // 0 = signedAttrs
+            type: 0,
             attributes: [
-                new pkijs.Attribute({  // contentType
+                new pkijs.Attribute({
                     type: "1.2.840.113549.1.9.3",
                     values: [new asn1js.ObjectIdentifier({value: "1.2.840.113549.1.7.1"})]
                 }),
-                new pkijs.Attribute({   // messageDigest
+                new pkijs.Attribute({
                     type: "1.2.840.113549.1.9.4",
                     values: [new asn1js.OctetString({valueHex: digest})]
                 }),
@@ -1352,7 +1358,6 @@ export function FileUpload()
             ]
         });
 
-        // Build SignerInfo
         const signerInfo = new pkijs.SignerInfo({
             version: 1,
             sid: new pkijs.IssuerAndSerialNumber({
@@ -1360,39 +1365,33 @@ export function FileUpload()
                 serialNumber: cert.serialNumber
             }),
             digestAlgorithm: new pkijs.AlgorithmIdentifier({
-                algorithmId: "2.16.840.1.101.3.4.2.1", // SHA-256
+                algorithmId: "2.16.840.1.101.3.4.2.1",
                 algorithmParams: new asn1js.Null()
             }),
             signatureAlgorithm: new pkijs.AlgorithmIdentifier({
-                algorithmId: " 1.2.840.10045.4.3.2", // sha256WithECDSA
+                algorithmId: " 1.2.840.10045.4.3.2",
                 algorithmParams: new asn1js.ObjectIdentifier({
-                    value: "1.2.840.10045.3.1.7" // prime256v1
+                    value: "1.2.840.10045.3.1.7"
                 })
             }),
             signedAttrs
         });
 
-        // DER encode = TBS
         if (!signerInfo.signedAttrs)
         {
             throw new Error("CMS SignerInfo has no signed attributes");
         }
         const tbs = signerInfo.signedAttrs.toSchema().toBER(false);
 
-        // Ask external API to sign
         let tbsv2 = new Uint8Array(tbs);
         tbsv2[0] = 0x31;
         const signature = await externalSignFn(new Uint8Array(tbsv2));
 
-        // Attach signature
         const signatureBytes = base64ToBytes(signature);
         signerInfo.signature = new asn1js.OctetString({
             valueHex: signatureBytes
         });
 
-        // ==========================================
-        // NEW: ADD TIMESTAMP (PAdES-T)
-        // ==========================================
         try
         {
             const tst = await getTimestampToken(new Uint8Array(signatureBytes));
@@ -1407,34 +1406,30 @@ export function FileUpload()
             });
 
             signerInfo.unsignedAttrs = new pkijs.SignedAndUnsignedAttributes({
-                    type: 1, // 1 = unsignedAttrs
+                    type: 1,
                     attributes: [timestampAttr]
             });
         }
         catch (e)
         {
-                //console.error("Timestamping failed, falling back to PAdES-B-B", e);
         }
 
-
-        // Wrap content
         const cmsSigned = new pkijs.SignedData({
             encapContentInfo: new pkijs.EncapsulatedContentInfo({
-                eContentType: "1.2.840.113549.1.7.1", // data
+                eContentType: "1.2.840.113549.1.7.1",
             }),
             signerInfos: [signerInfo],
             certificates: [cert],
             digestAlgorithms: [
                 new pkijs.AlgorithmIdentifier({
-                    algorithmId: "2.16.840.1.101.3.4.2.1", // sha256
+                    algorithmId: "2.16.840.1.101.3.4.2.1",
                     algorithmParams: new asn1js.Null()
                 })
             ]
         });
 
-        // Wrap in ContentInfo
         const cmsContentInfo = new pkijs.ContentInfo({
-            contentType: "1.2.840.113549.1.7.2", // signedData
+            contentType: "1.2.840.113549.1.7.2",
             content: cmsSigned.toSchema(true)
         });
 
@@ -1612,7 +1607,6 @@ export function FileUpload()
             throw new Error("Couldn't find '/Contents <...>' in PDF.");
         }
 
-        // Use the last /Contents <...> – the newest signature's placeholder
         const which = matches.length - 1;
         const m = matches[which];
         const fullStart = m.index;
@@ -1683,7 +1677,6 @@ export function FileUpload()
 
         const marker = '/Contents <';
 
-        // Use the *last* occurrence – this should be the new signature's placeholder
         const idx = pdfText.lastIndexOf(marker);
         if (idx === -1) throw new Error("Couldn't find '/Contents <' in PDF.");
 
@@ -1753,7 +1746,6 @@ export function FileUpload()
                          @5xl/main:grid-cols-4
                       "
         >
-            {/* Uploader - let this cell span full width */}
             <div className="col-span-full flex flex-col items-center">
                 <Card className="@container/card w-[80%] justify-self-center mx-auto">
                     <CardHeader>
@@ -1781,20 +1773,9 @@ export function FileUpload()
                         {files.length > 0 && (
                             <div className="space-y-2 mt-4">
                                 {files.map((file, idx) => (
-                                    <div
-                                        key={idx}
-                                        className="flex items-center justify-between p-3 rounded-lg bg-secondary/10"
-                                    >
-                                        <span className="truncate font-medium text-sm md:text-base text-foreground">
-                                            {file.name}
-                                        </span>
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            onClick={() => removeFile(idx)}
-                                        >
-                                            <X className="h-4 w-4"/>
-                                        </Button>
+                                    <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-secondary/10">
+                                        <span className="truncate font-medium text-sm md:text-base text-foreground">{file.name}</span>
+                                        <Button variant="outline" size="icon" onClick={() => removeFile(idx)}><X className="h-4 w-4"/></Button>
                                     </div>
                                 ))}
                             </div>
@@ -1803,38 +1784,15 @@ export function FileUpload()
 
                     <CardFooter className="flex justify-between items-center gap-2">
                         <Button disabled={files.length === 0}
-                                onClick={() =>
-                                {
-                                    if (files.length > 0)
-                                    {
-                                        verifyMultiplePdfs(files, t)
-                                            .then(results => setValidationResults(results))
-                                    }
-                                }}
-                                className={`
-                                            bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-600
-                                            text-white font-semibold
-                                            dark:bg-emerald-700 dark:hover:bg-emerald-600 dark:focus:ring-emerald-500
-                                            px-2 py-2 rounded
-                                            disabled:bg-gray-200 disabled:text-gray-400
-                                          `}
-                        >
+                                onClick={() => { if (files.length > 0) { verifyMultiplePdfs(files, t).then(results => setValidationResults(results)) } }}
+                                className="bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-600 text-white font-semibold dark:bg-emerald-700 dark:hover:bg-emerald-600 dark:focus:ring-emerald-500 px-2 py-2 rounded disabled:bg-gray-200 disabled:text-gray-400">
                             <CheckCircle className="h-5 w-5"/>
                             {t("Valideaza")}
                             {files.length > 0 && <span className="font-medium">({files.length})</span>}
                         </Button>
 
-                        <Button
-                            onClick={handleSign}
-                            disabled={files.length === 0 || !useSessionAuthStore.getState().loggedIn}
-                            className={`
-                                           bg-sky-600 hover:bg-sky-700 focus:ring-sky-600
-                                           text-white font-semibold
-                                           dark:bg-sky-500 dark:hover:bg-sky-600 dark:focus:ring-sky-600
-                                           px-2 py-2 rounded
-                                           disabled:text-white disabled:opacity-50
-                                      `}
-                        >
+                        <Button onClick={handleSign} disabled={files.length === 0 || !useSessionAuthStore.getState().loggedIn}
+                                className="bg-sky-600 hover:bg-sky-700 focus:ring-sky-600 text-white font-semibold dark:bg-sky-500 dark:hover:bg-sky-600 dark:focus:ring-sky-600 px-2 py-2 rounded disabled:text-white disabled:opacity-50">
                             <Signature className="h-5 w-5"/>
                             {t("Semneaza")}
                             {files.length > 0 && <span className="font-medium">({files.length})</span>}
@@ -1846,32 +1804,13 @@ export function FileUpload()
                     validationResults.map((fileResult, fileIdx) => (
                         <Card key={fileIdx} className="mt-6 w-[80%] justify-self-center mx-auto -mb-2">
                             <CardHeader className="flex items-center justify-between">
-                                <CardTitle className="text-xl font-semibold ">
-                                    {t("Rezultate validare:")} {fileResult.fileName}
-                                </CardTitle>
-
-                                {/* Close button for this card */}
-                                <button
-                                    onClick={() => {
-                                        setValidationResults(prev => prev.filter((_, idx) => idx !== fileIdx));
-                                    }}
-                                    className="ml-auto rounded-md p-1 text-red-500 hover:text-red-800 dark:hover:text-red-200"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
+                                <CardTitle className="text-xl font-semibold ">{t("Rezultate validare:")} {fileResult.fileName}</CardTitle>
+                                <button onClick={() => { setValidationResults(prev => prev.filter((_, idx) => idx !== fileIdx)); }} className="ml-auto rounded-md p-1 text-red-500 hover:text-red-800 dark:hover:text-red-200"><X className="h-5 w-5" /></button>
                             </CardHeader>
-
                             <CardContent>
                                 <Accordion type="multiple" className="w-full" defaultValue={fileResult.signatures.map((_, idx) => `file-${fileIdx}-item-${idx}`)}>
                                     {fileResult.signatures.map((res, idx) => (
-                                        <AccordionItem
-                                            key={idx}
-                                            value={`file-${fileIdx}-item-${idx}`}
-                                            className={`
-                                                rounded-sm border-5 border-transparent 
-                                                mb-2
-                                            `}
-                                        >
+                                        <AccordionItem key={idx} value={`file-${fileIdx}-item-${idx}`} className="rounded-sm border-5 border-transparent mb-2">
                                             <div className="flex items-center justify-between bg-sky-600 px-4 py-2 text-white rounded-tl-md rounded-tr-md border-t-sky-800 border-l-sky-800 border-r-sky-800 border-b-sky-800 border-5">
                                                 <div className="flex items-center gap-2">
                                                     {res.valid === true && <CheckCircle className="h-5 w-5 text-emerald-300" />}
@@ -1879,32 +1818,22 @@ export function FileUpload()
                                                     {res.valid === undefined && <AlertTriangle className="h-5 w-5 text-amber-400" />}
                                                     <span>{res.message} {res.cn ? ` – ${res.cn}` : ""}</span>
                                                 </div>
-
                                                 {res.valid !== undefined && (
                                                     <AccordionTrigger className="ml-2 h-8 w-8 flex items-center justify-center rounded-md [&[data-state=open]>svg]:rotate-180">
                                                         <ChevronDown className="h-5 w-5 text-white transition-transform duration-200" />
                                                     </AccordionTrigger>
                                                 )}
                                             </div>
-                                                {res.valid !== undefined && (
-                                                    <AccordionContent className={`p-3 pt-2 border-4 mb-3 text-base rounded-bl-md rounded-br-md border-t-transparent
-                                                          ${res.valid === true ? "bg-[#e8f5e9] dark:bg-emerald-400/50" : ""}
-                                                          ${res.valid === false ? "bg-[#ffebee] dark:bg-red-700/50" : ""}
-                                                          ${res.valid === undefined ? "bg-[#fff3e0] dark:bg-orange-400/50" : ""}
-                                                          ${res.valid === true ? "dark:border-emerald-300/90 border-emerald-500/50" : ""}
-                                                          ${res.valid === false ? "dark:border-red-700/50 border-red-500" : ""}
-                                                          ${res.valid === undefined ? "dark:border-amber-400/80 border-amber-500/50" : ""}
-                                                        `}
-                                                    >
-
-                                                        <div className="space-y-1 text-sm">
-                                                            {res.cn && <div><span className="font-bold">CN:</span> {res.cn}</div>}
-                                                            {res.org && <div><span className="font-bold"> {t("Organizație:")}</span> {res.org}</div>}
-                                                            {res.signingTime && <div><span className="font-bold"> {t("Data semnării:")}</span> {res.signingTime}</div>}
-                                                            {res.algo && <div><span className="font-bold"> {t("Algoritm:")}</span> {res.algo}</div>}
-                                                            {res.issuer && <div><span className="font-bold"> {t("Emitent:")}</span> {res.issuer}</div>}
-                                                        </div>
-                                                    </AccordionContent>
+                                            {res.valid !== undefined && (
+                                                <AccordionContent className={`p-3 pt-2 border-4 mb-3 text-base rounded-bl-md rounded-br-md border-t-transparent ${res.valid === true ? "bg-[#e8f5e9] dark:bg-emerald-400/50" : ""} ${res.valid === false ? "bg-[#ffebee] dark:bg-red-700/50" : ""} ${res.valid === undefined ? "bg-[#fff3e0] dark:bg-orange-400/50" : ""} ${res.valid === true ? "dark:border-emerald-300/90 border-emerald-500/50" : ""} ${res.valid === false ? "dark:border-red-700/50 border-red-500" : ""} ${res.valid === undefined ? "dark:border-amber-400/80 border-amber-500/50" : ""}`}>
+                                                    <div className="space-y-1 text-sm">
+                                                        {res.cn && <div><span className="font-bold">CN:</span> {res.cn}</div>}
+                                                        {res.org && <div><span className="font-bold"> {t("Organizație:")}</span> {res.org}</div>}
+                                                        {res.signingTime && <div><span className="font-bold"> {t("Data semnării:")}</span> {res.signingTime}</div>}
+                                                        {res.algo && <div><span className="font-bold"> {t("Algoritm:")}</span> {res.algo}</div>}
+                                                        {res.issuer && <div><span className="font-bold"> {t("Emitent:")}</span> {res.issuer}</div>}
+                                                    </div>
+                                                </AccordionContent>
                                             )}
                                         </AccordionItem>
                                     ))}
@@ -1915,481 +1844,78 @@ export function FileUpload()
                 )}
             </div>
 
-            {/*/!* Certificate Selection Dialog (FIRST) *!/*/}
             <Dialog open={isSelectCertOpen} onOpenChange={setIsSelectCertOpen}>
                 <DialogContent className="w-[82vw] sm:w-[72vw] max-w-[420px] p-0 overflow-hidden flex flex-col">
                     <DialogHeader className="px-5 pt-5 pb-3 mb-3">
-                        <DialogTitle className="text-lg sm:text-xl text-center">
-                            {t("Alegeți certificatul pentru semnare")}
-                        </DialogTitle>
+                        <DialogTitle className="text-lg sm:text-xl text-center">{t("Alegeți certificatul pentru semnare")}</DialogTitle>
                     </DialogHeader>
-
                     <div className="px-5 pb-2">
                         <div className="space-y-2">
                             <label className="ml-2 text-base text-muted-foreground"> {t("Certificat")}</label>
-                            <Select
-                                value={selectedCertId ?? undefined}
-                                onValueChange={(val) =>
-                                {
-                                    setSelectedCertId(val);
-
-                                    const cert = certs.find((c) => c.id === val);
-
-                                    if (!cert)
-                                    {
-                                        setSelectedCertPem(null);
-                                        setSelectedCertFirstLogin(null);
-                                        setWrongPinCount(0);
-                                        setEnablePinReset(false);
-                                        sessionStorage.removeItem("selectedCertSubject");
-                                        return;
-                                    }
-
-                                    setSelectedCertFirstLogin(cert.firstLogin);
-                                    setSelectedCertPem(cert.pem);
-                                    sessionStorage.setItem("selectedCertSubject", cert.subject);
-
-                                    // reset PIN state when changing certificate
-                                    setPin("");
-                                    setPinError(null);
-                                    setWrongPinCount(0);
-                                    setEnablePinReset(false);
-                                }}
-                            >
-                                <SelectTrigger className="w-full min-h-[4.6rem] h-auto py-2 items-start">
-                                    <SelectValue placeholder={t("Selectați un certificat")}
-                                                 className="whitespace-normal text-left leading-snug"/>
-                                </SelectTrigger>
+                            <Select value={selectedCertId ?? undefined} onValueChange={(val) => { setSelectedCertId(val); const cert = certs.find((c) => c.id === val); if (!cert) { setSelectedCertPem(null); setSelectedCertFirstLogin(null); setWrongPinCount(0); setEnablePinReset(false); sessionStorage.removeItem("selectedCertSubject"); return; } setSelectedCertFirstLogin(cert.firstLogin); setSelectedCertPem(cert.pem); sessionStorage.setItem("selectedCertSubject", cert.subject); setPin(""); setPinError(null); setWrongPinCount(0); setEnablePinReset(false); }}>
+                                <SelectTrigger className="w-full min-h-[4.6rem] h-auto py-2 items-start"><SelectValue placeholder={t("Selectați un certificat")} className="whitespace-normal text-left leading-snug"/></SelectTrigger>
                                 <SelectContent className="w-[--radix-select-trigger-width] max-h-80">
                                     {certs.map((c, index) => (
-                                        <SelectItem
-                                            key={c.id}
-                                            value={c.id}
-                                            className={cn(
-                                                "py-3 pr-8 pl-3 whitespace-normal break-words leading-snug",
-                                                c.firstLogin
-                                                    ? "bg-yellow-100 dark:bg-yellow-900/30"
-                                                    : "bg-green-100 dark:bg-green-900/30"
-                                            )}
-                                        >
+                                        <SelectItem key={c.id} value={c.id} className={cn("py-3 pr-8 pl-3 whitespace-normal break-words leading-snug", c.firstLogin ? "bg-yellow-100 dark:bg-yellow-900/30" : "bg-green-100 dark:bg-green-900/30")}>
                                             <div className="grid grid-cols-[20px_1fr] gap-2 items-center">
-
-                                                {/* Index column — centered vertically */}
-                                                <div className="flex items-center justify-center h-full">
-                                                  <span className="text-sm font-bold text-foreground">
-                                                    {index + 1}
-                                                  </span>
-                                                </div>
-
-                                                {/* Cert content */}
+                                                <div className="flex items-center justify-center h-full"><span className="text-sm font-bold text-foreground">{index + 1}</span></div>
                                                 <div className="space-y-1 text-xs text-muted-foreground text-left">
-                                                    <div>
-                                                        <span
-                                                            className="font-medium text-foreground">{t("Subiect:")}</span> {c.subject}
-                                                    </div>
-                                                    <div>
-                                                        <span
-                                                            className="font-medium text-foreground">{t("Emitent:")}</span> {c.issuer}
-                                                    </div>
-                                                    <div>
-                                                        <span
-                                                            className="font-medium text-foreground">{t("Valabilitate:")}</span>{" "}
-                                                        {fmt(c.validFrom)} – {fmt(c.validTo)}
-                                                    </div>
+                                                    <div><span className="font-medium text-foreground">{t("Subiect:")}</span> {c.subject}</div>
+                                                    <div><span className="font-medium text-foreground">{t("Emitent:")}</span> {c.issuer}</div>
+                                                    <div><span className="font-medium text-foreground">{t("Valabilitate:")}</span>{" "}{fmt(c.validFrom)} – {fmt(c.validTo)}</div>
                                                 </div>
-
                                             </div>
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
-
-                        {selectedCertId && (
-                            <>
-                                {selectedCertFirstLogin === false ? (
-                                    <div className="mt-4 space-y-2">
-                                        <label className="ml-1 text-base text-muted-foreground">PIN</label>
-
-                                        <div className="relative w-full">
-                                            <Input
-                                                type={showPin ? "text" : "password"}
-                                                placeholder={t("Introduceți PIN-ul")}
-                                                value={pin}
-                                                onChange={(e) =>
-                                                {
-                                                    const v = e.target.value;
-                                                    setPin(v);
-                                                    if (pinError) setPinError(null);
-                                                }}
-                                                className={cn(
-                                                    pinError ? "border-destructive focus-visible:ring-destructive" : ""
-                                                )}
-                                            />
-
-                                            {(wrongPinCount === 0) && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => { setResetPinOpen(true); setIsSelectCertOpen(false); setIsSelectCertOpen(true); setPinError(null); } }
-                                                    className="
-                                                                absolute right-2 top-1/2 -translate-y-1/2
-                                                                text-xs font-medium
-                                                                text-primary
-                                                                whitespace-nowrap
-                                                                border border-primary
-                                                                rounded-md
-                                                                px-2 py-1
-                                                                bg-primary/10
-                                                                hover:no-underline
-                                                              "
-                                                >
-                                                    {t("Reset PIN")}
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        {pinError && (
-                                            <p className="text-xs text-destructive">{pinError}</p>
-                                        )}
-                                    </div>
-                                ) : selectedCertFirstLogin === true ? (
-                                    <div className="mt-4 mb-4 font-bold text-center text-base text-muted-foreground">
-                                        {t("Acest certificat trebuie activat.")}
-                                    </div>
-                                ) : null}
-                            </>
-                        )}
+                        {selectedCertId && (<>{selectedCertFirstLogin === false ? (<div className="mt-4 space-y-2"><label className="ml-1 text-base text-muted-foreground">PIN</label><div className="relative w-full"><Input type={showPin ? "text" : "password"} placeholder={t("Introduceți PIN-ul")} value={pin} onChange={(e) => { const v = e.target.value; setPin(v); if (pinError) setPinError(null); }} className={cn(pinError ? "border-destructive focus-visible:ring-destructive" : "")}/>{(wrongPinCount === 0) && (<button type="button" onClick={() => { setResetPinOpen(true); setIsSelectCertOpen(false); setIsSelectCertOpen(true); setPinError(null); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-primary whitespace-nowrap border border-primary rounded-md px-2 py-1 bg-primary/10 hover:no-underline">{t("Reset PIN")}</button>)}</div>{pinError && (<p className="text-xs text-destructive">{pinError}</p>)}</div>) : selectedCertFirstLogin === true ? (<div className="mt-4 mb-4 font-bold text-center text-base text-muted-foreground">{t("Acest certificat trebuie activat.")}</div>) : null}</>)}
                     </div>
-
                     <DialogFooter className="px-5 pb-5 justify-between items-center flex-col sm:flex-row">
-                        <div className="flex items-center gap-2 mt-2 mb-4">
-                            {selectedCertId && (!selectedCertFirstLogin) && (
-                                <>
-                                    <Switch id="show-pin" checked={showPin} onCheckedChange={setShowPin}/>
-                                    <Label htmlFor="show-pin" className="cursor-pointer text-sm">
-                                        {t("Afiseaza PIN")}
-                                    </Label>
-                                </>
-                            )}
-                        </div>
-
+                        <div className="flex items-center gap-2 mt-2 mb-4">{selectedCertId && (!selectedCertFirstLogin) && (<><Switch id="show-pin" checked={showPin} onCheckedChange={setShowPin}/><Label htmlFor="show-pin" className="cursor-pointer text-sm">{t("Afiseaza PIN")}</Label></>)}</div>
                         <div className="flex items-center gap-2">
-                            <Button
-                                variant="outline"
-                                onClick={() =>
-                                {
-                                    setIsSelectCertOpen(false);
-                                    sessionStorage.removeItem("selectedCertSubject");
-                                    sessionStorage.removeItem("selectedCertPem");
-                                    setSelectedCertId(null);
-                                    setPin("");
-                                    setWrongPinCount(0);
-                                    setEnablePinReset(false);
-                                }}
-                            >
-                                {t("Înapoi")}
-                            </Button>
-                            <Button
-                                onClick={async () =>
-                                {
-                                    if (!selectedCertId || !selectedCert)
-                                    {
-                                        return;
-                                    }
-
-                                    if(selectedCert?.firstLogin === false)
-                                    {
-                                        if (!(/^\d+$/.test(pin) || /^.{4,32}$/.test(pin)))
-                                        {
-                                            setPinError(t("Valoare invalidă. Introduceți un PIN (4–8 cifre) sau text (4–32 caractere)."));
-                                            return;
-                                        }
-                                    }
-
-                                    const pem = selectedCert?.pem;
-                                    if (!pem)
-                                    {
-                                        setPinError(t("Certificatul selectat nu este disponibil."));
-                                        return;
-                                    }
-
-                                    try
-                                    {
-                                        if(selectedCert?.firstLogin === false)
-                                        {
-                                            setIsCheckingPin(true);
-                                            setPinError(null);
-                                            sessionStorage.setItem("isNewCert", "false")
-                                            sessionStorage.removeItem("newSetPin");
-
-                                            const result = await checkPin(pem, pin, t);
-
-                                            if (result.code !== 0)
-                                            {
-                                                setPinError(result.message ?? t("Eroare la verificarea PIN-ului."));
-
-                                                if (result.code === 224)
-                                                {
-                                                    setWrongPinCount(prev =>
-                                                    {
-                                                        const next = prev + 1;
-
-                                                        if (next >= 3)
-                                                        {
-                                                            setEnablePinReset(true);
-                                                        }
-
-                                                        return next;
-                                                    });
-                                                }
-
-                                                return;
-                                            }
-
-                                            setWrongPinCount(0);
-                                            setEnablePinReset(false);
-                                            setIsSelectCertOpen(false);
-                                        }
-
-                                        if (selectedCert.firstLogin)
-                                        {
-                                            setIsAgreementOpen(true);
-                                        }
-                                        else
-                                        {
-                                            setIsPreviewOpen(true);
-                                        }
-                                    }
-                                    catch (e: any)
-                                    {
-                                        setPinError(e?.message || t("Eroare la validarea PIN-ului."));
-                                    }
-                                    finally
-                                    {
-                                        setIsCheckingPin(false);
-                                    }
-                                }}
-                                disabled={!selectedCertId}
-                            >
-                                {isCheckingPin ? t("Verific...") : t("Continua")}
-                            </Button>
+                            <Button variant="outline" onClick={() => { setIsSelectCertOpen(false); sessionStorage.removeItem("selectedCertSubject"); sessionStorage.removeItem("selectedCertPem"); setSelectedCertId(null); setPin(""); setWrongPinCount(0); setEnablePinReset(false); }}>{t("Înapoi")}</Button>
+                            <Button onClick={async () => { if (!selectedCertId || !selectedCert) return; if(selectedCert?.firstLogin === false) { if (!(/^\d+$/.test(pin) || /^.{4,32}$/.test(pin))) { setPinError(t("Valoare invalidă. Introduceți un PIN (4–8 cifre) sau text (4–32 caractere).")); return; } } const pem = selectedCert?.pem; if (!pem) { setPinError(t("Certificatul selectat nu este disponibil.")); return; } try { if(selectedCert?.firstLogin === false) { setIsCheckingPin(true); setPinError(null); sessionStorage.setItem("isNewCert", "false"); sessionStorage.removeItem("newSetPin"); const result = await checkPin(pem, pin, t); if (result.code !== 0) { setPinError(result.message ?? t("Eroare la verificarea PIN-ului.")); if (result.code === 224) { setWrongPinCount(prev => { const next = prev + 1; if (next >= 3) setEnablePinReset(true); return next; }); } return; } setWrongPinCount(0); setEnablePinReset(false); setIsSelectCertOpen(false); } if (selectedCert.firstLogin) { setIsAgreementOpen(true); } else { setIsPreviewOpen(true); } } catch (e: any) { setPinError(e?.message || t("Eroare la validarea PIN-ului.")); } finally { setIsCheckingPin(false); } }} disabled={!selectedCertId}>{isCheckingPin ? t("Verific...") : t("Continua")}</Button>
                         </div>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            {/*/!* Agreement Dialog (SECOND) *!/*/}
-            <AgreementDialog
-                open={isAgreementOpen}
-                onOpenChange={(open) =>
-                {
-                    queueMicrotask(() => setIsAgreementOpen(open));
-                }}
-                onConfirmSign={async () =>
-                {
-                    queueMicrotask(() => setIsAgreementOpen(false));
-                    setTimeout(() => setIsPreviewOpen(true), 150);
-                }}
-                selectedCertId={selectedCertId}
-                isSigning={isSigning}
-                tc={tc}
-                gdpr={gdpr}
-            />
+            <AgreementDialog open={isAgreementOpen} onOpenChange={(open) => { queueMicrotask(() => setIsAgreementOpen(open)); }} onConfirmSign={async () => { queueMicrotask(() => setIsAgreementOpen(false)); setTimeout(() => setIsPreviewOpen(true), 150); }} selectedCertId={selectedCertId} isSigning={isSigning} tc={tc} gdpr={gdpr} />
 
-            {/*/!* Preview Dialog (THIRD) *!/*/}
             <Dialog open={isPreviewOpen} onOpenChange={(open) => setIsPreviewOpen(open)}>
-                <DialogContent
-                    className="w-[94vw] max-w-[600px] sm:w-[92vw] p-0 overflow-hidden flex flex-col items-center justify-center mx-auto">
-                    <DialogHeader className="px-6 pt-6">
-                        <DialogTitle className="text-xl text-center">{t("Previzualizare document")}</DialogTitle>
-                    </DialogHeader>
-
+                <DialogContent className="w-[94vw] max-w-[600px] sm:w-[92vw] p-0 overflow-hidden flex flex-col items-center justify-center mx-auto">
+                    <DialogHeader className="px-6 pt-6"><DialogTitle className="text-xl text-center">{t("Previzualizare document")}</DialogTitle></DialogHeader>
                     <div className="px-6 pb-4 flex justify-center ">
-                        {files.length ? (
-                            <PdfPreview
-                                file={files[0]}
-                                onPlaceChange={(val) => setSignaturePlacement(val)}
-                                textColor={isWhiteText ? "white" : "black"}
-                                includeImage={includeImage}
-                            />
-                        ) : (
-                            <div className="text-sm text-muted-foreground">{t("Nu există fișier de previzualizat.")}</div>
-                        )}
+                        {files.length ? (<PdfPreview file={files[0]} onPlaceChange={(val) => setSignaturePlacement(val)} textColor={isWhiteText ? "white" : "black"} includeImage={includeImage} />) : (<div className="text-sm text-muted-foreground">{t("Nu există fișier de previzualizat.")}</div>)}
                     </div>
-
                     <DialogFooter className="px-6 pb-6 gap-2 sm:gap-0 ml-0 sm:-ml-6 flex-col sm:flex-row items-center">
-                        {/* Text color toggle */}
                         <div className="w-full px-6 pb-2">
-                            <div className="flex items-center gap-3 mb-2">
-                                <Switch
-                                    id="toggle-text-color"
-                                    checked={isWhiteText}
-                                    onCheckedChange={setIsWhiteText}
-                                />
-                                <Label htmlFor="toggle-text-color" className="cursor-pointer">
-                                    {t("Text alb în caseta de semnătură")}
-                                </Label>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <Switch
-                                    id="toggle-include-image"
-                                    checked={includeImage}
-                                    onCheckedChange={setIncludeImage}
-                                />
-                                <Label htmlFor="toggle-include-image" className="cursor-pointer">
-                                    {t("Afisare logo")}
-                                </Label>
-                            </div>
+                            <div className="flex items-center gap-3 mb-2"><Switch id="toggle-text-color" checked={isWhiteText} onCheckedChange={setIsWhiteText} /><Label htmlFor="toggle-text-color" className="cursor-pointer">{t("Text alb în caseta de semnătură")}</Label></div>
+                            <div className="flex items-center gap-3"><Switch id="toggle-include-image" checked={includeImage} onCheckedChange={setIncludeImage} /><Label htmlFor="toggle-include-image" className="cursor-pointer">{t("Afisare logo")}</Label></div>
                         </div>
-
                         <div className="flex items-center gap-3">
-                            <Button variant="outline"
-                                    onClick={() => {
-                                        setIsPreviewOpen(false)
-                                        refreshContext(false, t)
-                                    }}
-                            >
-                                {t("Inchide")}
-                            </Button>
-                            <Button
-                                onClick={async () =>
-                                {
-                                    if (!selectedCertId)
-                                    {
-                                        alert(t("Alegeți un certificat înainte de semnare."));
-                                        return;
-                                    }
-
-                                    setIsSelectCertOpen(false);
-                                    setIsAgreementOpen(false);
-                                    setIsPreviewOpen(false);
-
-                                    await handleConfirmSign();
-
-                                    const docsStr = sessionStorage.getItem("docs");
-                                    if (docsStr)
-                                    {
-                                        try
-                                        {
-                                            const docs = JSON.parse(docsStr);
-                                            if (docs.tc || docs.gdpr)
-                                            {
-                                                setDocsToDownload({ tc: docs.tc, gdpr: docs.gdpr });
-                                                setShowDocsDownloadDialog(true);
-                                                return;
-                                            }
-                                        }
-                                        catch (e)
-                                        {
-                                        }
-                                    }
-                                }}
-                                disabled={isSigning}
-                            >
-                                {isSigning ? t("Se semnează...") : t("Semnați")}
-                            </Button>
+                            <Button variant="outline" onClick={() => { setIsPreviewOpen(false); refreshContext(false, t); }}>{t("Inchide")}</Button>
+                            <Button onClick={async () => { if (!selectedCertId) { alert(t("Alegeți un certificat înainte de semnare.")); return; } setIsSelectCertOpen(false); setIsAgreementOpen(false); setIsPreviewOpen(false); await handleConfirmSign(); const docsStr = sessionStorage.getItem("docs"); if (docsStr) { try { const docs = JSON.parse(docsStr); if (docs.tc || docs.gdpr) { setDocsToDownload({ tc: docs.tc, gdpr: docs.gdpr }); setShowDocsDownloadDialog(true); return; } } catch (e) {} } }} disabled={isSigning}>{isSigning ? t("Se semnează...") : t("Semnați")}</Button>
                         </div>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            {/*/!*Download documents modal (FOURTH) *!/*/}
             <AlertDialog open={showDocsDownloadDialog} onOpenChange={setShowDocsDownloadDialog}>
                 <AlertDialogContent className="w-[90vw] max-w-[360px] p-6">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-lg text-center font-semibold mb-2">
-                            {t("Descărcare documente")}
-                        </AlertDialogTitle>
-                        <hr className=" mb-2 border-t border-foreground/20 w-full"/>
-                    </AlertDialogHeader>
-
+                    <AlertDialogHeader><AlertDialogTitle className="text-lg text-center font-semibold mb-2">{t("Descărcare documente")}</AlertDialogTitle><hr className=" mb-2 border-t border-foreground/20 w-full"/></AlertDialogHeader>
                     <div className="space-y-3 text-left">
-                        {docsToDownload.tc && (
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-foreground">{t("Termeni și Condiții")}</span>
-                                <Button
-                                    size="sm"
-                                    onClick={() =>
-                                    {
-                                        const tc = docsToDownload.tc;
-                                        if (!tc) return;
-
-                                        const bytes = Uint8Array.from(atob(tc), (c) => c.charCodeAt(0));
-                                        const blob = new Blob([bytes], {type: "application/pdf"});
-                                        const url = URL.createObjectURL(blob);
-                                        const a = document.createElement("a");
-                                        a.href = url;
-                                        a.download = t("Termeni_si_Conditii.pdf");
-                                        document.body.appendChild(a);
-                                        a.click();
-                                        setTimeout(() => {
-                                            URL.revokeObjectURL(url);
-                                            document.body.removeChild(a);
-                                        }, 1000);
-                                    }}
-                                >
-                                    {t("Descărcare")}
-                                </Button>
-                            </div>
-                        )}
-
-                        {docsToDownload.gdpr && (
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-foreground">{t("Acord GDPR")}</span>
-                                <Button
-                                    size="sm"
-                                    onClick={() =>
-                                    {
-                                        const gdpr = docsToDownload.gdpr;
-                                        if (!gdpr) return;
-
-                                        const bytes = Uint8Array.from(atob(gdpr), (c) => c.charCodeAt(0));
-                                        const blob = new Blob([bytes], {type: "application/pdf"});
-                                        const url = URL.createObjectURL(blob);
-                                        const a = document.createElement("a");
-                                        a.href = url;
-                                        a.download = t("Acord_GDPR.pdf");
-                                        document.body.appendChild(a);
-                                        a.click();
-                                        setTimeout(() => {
-                                            URL.revokeObjectURL(url);
-                                            document.body.removeChild(a);
-                                        }, 1000);
-                                    }}
-                                >
-                                    {t("Descărcare")}
-                                </Button>
-                            </div>
-                        )}
+                        {docsToDownload.tc && (<div className="flex items-center justify-between"><span className="text-sm font-medium text-foreground">{t("Termeni și Condiții")}</span><Button size="sm" onClick={() => { const tc = docsToDownload.tc; if (!tc) return; const bytes = Uint8Array.from(atob(tc), (c) => c.charCodeAt(0)); const blob = new Blob([bytes], {type: "application/pdf"}); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = t("Termeni_si_Conditii.pdf"); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); document.body.removeChild(a); }, 1000); }}>{t("Descărcare")}</Button></div>)}
+                        {docsToDownload.gdpr && (<div className="flex items-center justify-between"><span className="text-sm font-medium text-foreground">{t("Acord GDPR")}</span><Button size="sm" onClick={() => { const gdpr = docsToDownload.gdpr; if (!gdpr) return; const bytes = Uint8Array.from(atob(gdpr), (c) => c.charCodeAt(0)); const blob = new Blob([bytes], {type: "application/pdf"}); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = t("Acord_GDPR.pdf"); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); document.body.removeChild(a); }, 1000); }}>{t("Descărcare")}</Button></div>)}
                         <hr className="mt-8 -mb-5 border-t border-foreground/20 w-full"/>
                     </div>
-
-                    <AlertDialogFooter className="mt-4">
-                        <AlertDialogCancel
-                            onClick={async () =>
-                            {
-                                setShowDocsDownloadDialog(false);
-                                await refreshContext(false, t)
-                                sessionStorage.removeItem("docs");
-                            }}
-                        >
-                            {t("Închide")}
-                        </AlertDialogCancel>
-                    </AlertDialogFooter>
+                    <AlertDialogFooter className="mt-4"><AlertDialogCancel onClick={async () => { setShowDocsDownloadDialog(false); await refreshContext(false, t); sessionStorage.removeItem("docs"); }}>{t("Închide")}</AlertDialogCancel></AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
 
-            <ResetPinFlow
-                open={resetPinOpen}
-                onOpenChange={setResetPinOpen}
-                t={t}
-                certPem={selectedCertPem}
-                onDone={(ok, message) =>
-                {
-                    setIsSelectCertOpen(false);
-                    setPinError(null);
-                }}
-            />
+            <ResetPinFlow open={resetPinOpen} onOpenChange={setResetPinOpen} t={t} certPem={selectedCertPem} onDone={(ok, message) => { setIsSelectCertOpen(false); setPinError(null); }} />
         </div>
     );
 }
