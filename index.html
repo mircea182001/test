@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lando Norris - Official Website | 2025 McLaren Formula 1 Driver">
+    <title>Lando Norris | Official</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23111112' width='100' height='100'/><text y='.9em' font-size='90' fill='%23D2FF00'>4</text></svg>">
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-line"></div>
+        <div class="loader-logo">LANDO NORRIS</div>
+        <div class="loader-curtain loader-curtain-left"></div>
+        <div class="loader-curtain loader-curtain-right"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo" data-magnetic>LANDO NORRIS</a>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="#home" class="nav-link" data-magnetic>Home</a></li>
+                <li class="nav-item"><a href="#on-track" class="nav-link" data-magnetic>On Track</a></li>
+                <li class="nav-item"><a href="#off-track" class="nav-link" data-magnetic>Off Track</a></li>
+                <li class="nav-item"><a href="#helmets" class="nav-link" data-magnetic>Partnerships</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-magnetic>Calendar</a></li>
+                <li class="nav-item"><a href="#store" class="nav-link" data-magnetic>Store</a></li>
+            </ul>
+            <div class="nav-right">
+                <a href="#contact" class="nav-btn" data-magnetic>Business Enquiries</a>
+                <div class="nav-socials">
+                    <a href="https://instagram.com/landonorris" target="_blank" rel="noopener" class="social-icon" data-magnetic aria-label="Instagram">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                        </svg>
+                    </a>
+                    <a href="https://twitter.com/landonorris" target="_blank" rel="noopener" class="social-icon" data-magnetic aria-label="X/Twitter">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                    </a>
+                    <a href="https://youtube.com/@landonorris" target="_blank" rel="noopener" class="social-icon" data-magnetic aria-label="YouTube">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                    </a>
+                </div>
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu" id="mobileMenu">
+        <ul class="mobile-nav-list">
+            <li><a href="#home" class="mobile-nav-link">Home</a></li>
+            <li><a href="#on-track" class="mobile-nav-link">On Track</a></li>
+            <li><a href="#off-track" class="mobile-nav-link">Off Track</a></li>
+            <li><a href="#helmets" class="mobile-nav-link">Partnerships</a></li>
+            <li><a href="#" class="mobile-nav-link">Calendar</a></li>
+            <li><a href="#store" class="mobile-nav-link">Store</a></li>
+            <li><a href="#contact" class="mobile-nav-link">Business Enquiries</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-background">
+            <div class="hero-blob blob-1"></div>
+            <div class="hero-blob blob-2"></div>
+            <div class="hero-helmet">
+                <div class="helmet-glow"></div>
+                <div class="helmet-shape"></div>
+            </div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <p class="hero-label">
+                    <span class="reveal-text">2025 McLAREN FORMULA 1 DRIVER</span>
+                </p>
+                <h1 class="hero-title">
+                    <span class="title-line"><span class="reveal-text">LANDO</span></span>
+                    <span class="title-line"><span class="reveal-text">NORRIS</span></span>
+                </h1>
+            </div>
+            <div class="hero-widget">
+                <div class="next-race-card">
+                    <div class="race-track">
+                        <svg viewBox="0 0 200 120" class="track-svg">
+                            <path d="M40 100 L40 40 Q40 20 60 20 L160 20 Q180 20 180 40 L180 80 Q180 100 160 100 L100 100 Q80 100 80 80 L80 60 Q80 40 100 40 L140 40" fill="none" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="race-info">
+                        <span class="race-label">NEXT RACE</span>
+                        <h3 class="race-city">MELBOURNE</h3>
+                        <p class="race-name">Australian Grand Prix</p>
+                    </div>
+                    <div class="race-countdown" id="countdown">
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="days">00</span>
+                            <span class="countdown-label">DAYS</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="hours">00</span>
+                            <span class="countdown-label">HRS</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="minutes">00</span>
+                            <span class="countdown-label">MIN</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="seconds">00</span>
+                            <span class="countdown-label">SEC</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-prompt">
+            <span>Scroll to Explore</span>
+            <div class="scroll-arrow">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Message Section -->
+    <section class="message-section" id="message">
+        <div class="container">
+            <div class="message-content">
+                <p class="message-text">
+                    <span class="reveal-text">"Redefining limits,</span>
+                </p>
+                <p class="message-text">
+                    <span class="reveal-text">fighting for wins,</span>
+                </p>
+                <p class="message-text">
+                    <span class="reveal-text">chasing greatness."</span>
+                </p>
+                <div class="signature-container">
+                    <svg class="signature-svg" viewBox="0 0 300 80" fill="none">
+                        <path class="signature-path" d="M20 60 Q40 20 60 40 T100 35 T140 45 Q160 50 180 30 Q200 10 220 40 T260 35 T280 50" stroke="#D2FF00" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="grid-line grid-line-top"></div>
+        <div class="grid-line grid-line-bottom"></div>
+    </section>
+
+    <!-- Photo Grid Section -->
+    <section class="photo-grid-section" id="photos">
+        <div class="photo-grid">
+            <div class="photo-column photo-column-1">
+                <div class="photo-item">
+                    <div class="photo-placeholder" style="background: linear-gradient(135deg, #D2FF00 0%, #111112 100%);">
+                        <span class="photo-label">Qatar 2024</span>
+                    </div>
+                </div>
+                <div class="photo-item">
+                    <div class="photo-placeholder" style="background: linear-gradient(135deg, #FF6B00 0%, #111112 100%);">
+                        <span class="photo-label">Miami GP 2024</span>
+                    </div>
+                </div>
+            </div>
+            <div class="photo-column photo-column-2">
+                <div class="photo-item photo-item-large">
+                    <div class="photo-placeholder" style="background: linear-gradient(135deg, #47C7FC 0%, #111112 100%);">
+                        <span class="photo-label">World Champion</span>
+                    </div>
+                </div>
+            </div>
+            <div class="photo-column photo-column-3">
+                <div class="photo-item">
+                    <div class="photo-placeholder" style="background: linear-gradient(135deg, #111112 0%, #D2FF00 100%);">
+                        <span class="photo-label">Silverstone 2024</span>
+                    </div>
+                </div>
+                <div class="photo-item">
+                    <div class="photo-placeholder" style="background: linear-gradient(135deg, #333 0%, #D2FF00 100%);">
+                        <span class="photo-label">Monaco 2024</span>
+                    </div>
+                </div>
+                <div class="photo-item">
+                    <div class="photo-placeholder" style="background: linear-gradient(135deg, #D2FF00 0%, #47C7FC 100%);">
+                        <span class="photo-label">Singapore 2024</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Split Navigation Section -->
+    <section class="split-section" id="split-nav">
+        <div class="split-column split-left" id="on-track">
+            <div class="split-bg"></div>
+            <div class="split-overlay"></div>
+            <div class="split-content">
+                <h2 class="split-title">
+                    <span class="reveal-text">ON TRACK</span>
+                </h2>
+                <p class="split-subtitle">Stats, Results, Podium Photos</p>
+                <a href="#" class="split-link">Explore →</a>
+            </div>
+        </div>
+        <div class="split-column split-right" id="off-track">
+            <div class="split-bg"></div>
+            <div class="split-overlay"></div>
+            <div class="split-content">
+                <h2 class="split-title">
+                    <span class="reveal-text">OFF TRACK</span>
+                </h2>
+                <p class="split-subtitle">Campaigns, Shoots, Merch</p>
+                <a href="#" class="split-link">Explore →</a>
+            </div>
+        </div>
+        <div class="split-divider"></div>
+    </section>
+
+    <!-- Hall of Fame - Helmet Gallery -->
+    <section class="helmets-section" id="helmets">
+        <div class="helmets-header">
+            <div class="container">
+                <span class="section-tag">HALL OF FAME</span>
+                <h2 class="section-title">
+                    <span class="reveal-text">HELMET GALLERY</span>
+                </h2>
+            </div>
+        </div>
+        <div class="helmets-wrapper">
+            <div class="helmets-track">
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #D2FF00, #8BC34A);">
+                            <span class="helmet-icon">🏆</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2025</span>
+                        <h3 class="helmet-name">World Champion</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #FF6B00, #FF8C00);">
+                            <span class="helmet-icon">🏀</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2024</span>
+                        <h3 class="helmet-name">Basketball</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #C0C0C0, #E8E8E8);">
+                            <span class="helmet-icon">✨</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2024</span>
+                        <h3 class="helmet-name">Chrome</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #FF1493, #00CED1);">
+                            <span class="helmet-icon">🌴</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2024</span>
+                        <h3 class="helmet-name">Miami Special</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #1E90FF, #00BFFF);">
+                            <span class="helmet-icon">🌊</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2023</span>
+                        <h3 class="helmet-name">Ocean Blue</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #FFD700, #FFA500);">
+                            <span class="helmet-icon">🌟</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2023</span>
+                        <h3 class="helmet-name">Gold Rush</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #8B0000, #FF4500);">
+                            <span class="helmet-icon">🔥</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2022</span>
+                        <h3 class="helmet-name">Inferno</h3>
+                    </div>
+                </div>
+                <div class="helmet-card">
+                    <div class="helmet-image">
+                        <div class="helmet-placeholder" style="background: linear-gradient(135deg, #000000, #333333);">
+                            <span class="helmet-icon">🖤</span>
+                        </div>
+                    </div>
+                    <div class="helmet-info">
+                        <span class="helmet-year">2022</span>
+                        <h3 class="helmet-name">Stealth</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="grid-line grid-line-bottom"></div>
+    </section>
+
+    <!-- Store Promo Section -->
+    <section class="store-section" id="store">
+        <div class="store-bg"></div>
+        <div class="store-content">
+            <span class="store-tag">OFFICIAL MERCHANDISE</span>
+            <h2 class="store-title">
+                <span class="reveal-text">WORLD DRIVERS'</span>
+                <span class="reveal-text">CHAMPION</span>
+            </h2>
+            <p class="store-subtitle">Limited Edition Collection Now Available</p>
+            <a href="#" class="store-btn">VISIT THE STORE</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-newsletter">
+                    <h3 class="footer-heading">SIGN UP</h3>
+                    <p class="footer-tagline">Always bringing the fight.</p>
+                    <form class="newsletter-form" id="newsletterForm">
+                        <div class="input-wrapper">
+                            <input type="email" placeholder="Enter your email" required>
+                            <button type="submit" class="submit-btn">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="footer-links-group">
+                    <div class="footer-column">
+                        <h4 class="footer-column-title">NAVIGATE</h4>
+                        <ul class="footer-links">
+                            <li><a href="#home">Home</a></li>
+                            <li><a href="#on-track">On Track</a></li>
+                            <li><a href="#off-track">Off Track</a></li>
+                            <li><a href="#helmets">Partnerships</a></li>
+                            <li><a href="#">Calendar</a></li>
+                            <li><a href="#store">Store</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4 class="footer-column-title">SOCIAL</h4>
+                        <ul class="footer-links">
+                            <li><a href="https://instagram.com/landonorris" target="_blank">Instagram</a></li>
+                            <li><a href="https://twitter.com/landonorris" target="_blank">X / Twitter</a></li>
+                            <li><a href="https://youtube.com/@landonorris" target="_blank">YouTube</a></li>
+                            <li><a href="https://twitch.tv/landonorris" target="_blank">Twitch</a></li>
+                            <li><a href="https://tiktok.com/@landonorris" target="_blank">TikTok</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4 class="footer-column-title">LEGAL</h4>
+                        <ul class="footer-links">
+                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="#">Terms of Use</a></li>
+                            <li><a href="#">Cookie Policy</a></li>
+                            <li><a href="#">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="copyright">© 2026 Lando Norris. All rights reserved.</p>
+                <p class="footer-note">This is a demo website recreation.</p>
+            </div>
+        </div>
+        <div class="grid-line grid-line-top"></div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
